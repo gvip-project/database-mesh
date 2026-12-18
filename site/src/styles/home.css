@@ -1,0 +1,1014 @@
+/* The home page only. It sets its own widths, so that the closing band can run edge to edge. */
+
+.wrap {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.wide h2 {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  margin: 0 0 1.5rem;
+}
+
+.wide h3 {
+  font-size: 1.35rem;
+}
+
+.wide button,
+.wide select {
+  border-radius: 0;
+}
+
+/* A ruled select: a line under the choice, no box. */
+.wide select {
+  border-width: 0 0 1px;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Long identifiers break after ":" and "/", not in the middle of a name. */
+.wide code .piece {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* One accent: effects are ink here, and their colours show only with the lens. */
+.wide .badge .symbol {
+  background: none;
+  color: var(--ink);
+}
+
+.wide [data-lens-legend] .badge .symbol {
+  background: var(--effect);
+  color: var(--on-effect, #0b0b0b);
+}
+
+.wide > section:not(.journey, .band) {
+  margin-top: var(--space-section);
+}
+
+/* Opening */
+
+.opening {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 2rem 4rem;
+  align-items: end;
+  padding-top: clamp(2rem, 6vw, 5rem);
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+.opening h1 {
+  font-size: clamp(2.6rem, 6.2vw, 5.5rem);
+  line-height: 1.04;
+  margin: 0 0 1.5rem;
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: 1.25rem;
+  max-width: 34rem;
+}
+
+.facts {
+  margin: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.facts > div {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.facts dd {
+  margin: 0;
+  font: 500 1.35rem/1.35 var(--serif);
+}
+
+.facts dd code {
+  font-size: 0.75em;
+  background: none;
+  padding: 0;
+}
+
+/* The journey */
+
+.journey {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 1.5rem 0 1rem;
+}
+
+.stage {
+  --peek: 2rem;
+}
+
+.route ol {
+  display: flex;
+  margin: 0 0 1.5rem;
+  padding: 0.5rem 0 0;
+  list-style: none;
+}
+
+.route li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The line from the stop before: heavy with a head for a move, light for a change in place. */
+.route li + li::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: calc(50% + 14px);
+  width: calc(100% - 28px);
+  border-top: 2px solid var(--ink);
+}
+
+.route li[data-turn='arrival']::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: calc(50% + 12px);
+  border-left: 9px solid var(--ink);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.route li[data-turn='again']::before {
+  border-top: 1px solid var(--axis);
+}
+
+.route a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 24px;
+  color: var(--ink-2);
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.route .dot {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--axis);
+  border-radius: 50%;
+  background: var(--plane);
+  font-size: 0;
+}
+
+.route .stop > span {
+  display: block;
+}
+
+.route .database {
+  font: 500 1.15rem/1.3 var(--serif);
+}
+
+.route .turn {
+  font-size: 0.8rem;
+}
+
+.route a[data-passed] {
+  color: var(--ink);
+}
+
+.route a[data-passed] .dot {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.route a[aria-current='step'] {
+  color: var(--accent);
+}
+
+.route a[aria-current='step'] .dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--plane), 0 0 0 5px var(--accent);
+}
+
+.track {
+  position: relative;
+  min-width: 0;
+}
+
+.track article {
+  position: relative;
+  min-width: 0;
+  padding-left: var(--peek);
+}
+
+.number {
+  position: absolute;
+  left: 0;
+  top: 0.15rem;
+  width: var(--peek);
+  text-align: center;
+  font: 500 1.25rem/1.4 var(--serif);
+  color: var(--ink-2);
+}
+
+.track h2 {
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  line-height: 1.12;
+  margin: 0 0 0.5rem;
+  text-wrap: balance;
+}
+
+.when {
+  margin: 0 0 1rem;
+  color: var(--ink-2);
+}
+
+.body {
+  font-size: 20px;
+  line-height: 1.55;
+  padding-right: 0.5rem;
+}
+
+.body > :first-child {
+  margin-top: 0;
+}
+
+.track code {
+  background: none;
+  padding: 0;
+  font-size: 0.85em;
+}
+
+.step-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.step-sources a {
+  display: inline-block;
+  min-height: 24px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.card-title {
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ink);
+  font: 500 1.2rem/1.35 var(--serif);
+}
+
+.card dl {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
+  margin: 0;
+}
+
+.card dl > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+  align-content: start;
+  padding: 0.5rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+@container (max-width: 26rem) {
+  .card dl > div {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 18rem) {
+  .card dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card dl > div[data-changed] {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.card dt {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.card dd {
+  margin: 0;
+}
+
+.card .state,
+.card .value,
+.card .changed {
+  display: block;
+}
+
+.card .state {
+  font-weight: 600;
+}
+
+.card .value,
+.card .value code {
+  font: 15px/1.45 var(--mono);
+  background: none;
+  padding: 0;
+}
+
+.card .changed {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.step-controls {
+  display: none;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.step-controls button {
+  min-height: 2.5rem;
+  padding: 0.25rem 1rem;
+}
+
+.step-controls button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cards {
+  display: none;
+}
+
+/* Without JavaScript the steps follow each other, each with its own record card. */
+.stage:not([data-js]) article {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.stage:not([data-js]) .own {
+  max-width: 34rem;
+}
+
+.stage[data-js] {
+  display: grid;
+  grid-template-columns: 61% 35%;
+  grid-template-areas:
+    'route route'
+    'track cards'
+    'controls cards';
+  column-gap: 4%;
+  align-content: start;
+}
+
+.stage[data-js] .route {
+  grid-area: route;
+}
+
+.stage[data-js] .track {
+  grid-area: track;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.stage[data-js] .track article {
+  flex: 0 0 calc(100% - var(--peek));
+  scroll-snap-align: start;
+  border-left: 1px solid var(--line);
+}
+
+/* Room for the last step to reach the start of the track. */
+.stage[data-js] .track::after {
+  content: '';
+  flex: 0 0 var(--peek);
+}
+
+.stage[data-js] .own {
+  display: none;
+}
+
+.stage[data-js] .cards {
+  grid-area: cards;
+  display: grid;
+  align-self: start;
+}
+
+/* All cards in one cell, so that it has the height of the tallest and never jumps. */
+.stage[data-js] .cards .card {
+  grid-area: 1 / 1;
+}
+
+.stage[data-js] .cards .card:not([data-current]) {
+  visibility: hidden;
+}
+
+.stage[data-js] .step-controls {
+  grid-area: controls;
+  display: flex;
+  align-self: end;
+  padding-left: var(--peek);
+}
+
+/* Where the record stood */
+
+.stood ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.stood li {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) 9rem minmax(0, 1fr);
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stood h3 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.stood h3 a {
+  color: var(--ink);
+  text-decoration-color: var(--line);
+}
+
+.stood [data-status-row='MISSING'] h3,
+.stood [data-status-row='MISSING'] h3 a {
+  color: var(--ink-2);
+  text-decoration: underline dotted var(--ink-2);
+}
+
+.stood .status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.stood .note {
+  min-width: 0;
+}
+
+/* Opposite mistakes */
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 2px solid var(--ink);
+}
+
+.pair figure {
+  margin: 0;
+  padding: 1.5rem 2rem 0 0;
+}
+
+.pair figure + figure {
+  padding: 1.5rem 0 0 2rem;
+  border-left: 1px solid var(--line);
+}
+
+.statement {
+  margin: 0 0 1.5rem;
+  font: 500 1.6rem/1.3 var(--serif);
+}
+
+.field {
+  display: block;
+  width: 100%;
+  max-width: 17.5rem;
+}
+
+.field rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.field rect.affected {
+  fill: var(--ink);
+}
+
+.key {
+  margin: 0.75rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.pair figcaption {
+  font: 500 1.35rem/1.35 var(--serif);
+}
+
+/* The figure that is not there: an outline, dotted and unfilled. Its size stays below the headline's. */
+.missed {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: clamp(2.5rem, 6vw, 5.4rem);
+}
+
+.missed text {
+  font: 500 100px var(--serif);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+/* The whole mesh */
+
+.whole-mesh {
+  scroll-margin-top: 1rem;
+}
+
+.intro {
+  font-size: 1.25rem;
+}
+
+.map-note {
+  margin: 0.5rem 0;
+}
+
+.mesh {
+  display: block;
+  width: 100%;
+  min-width: 60rem;
+  height: auto;
+  font-family: var(--serif);
+}
+
+.mesh .zone {
+  fill: var(--ink-2);
+  font-size: 17px;
+}
+
+.mesh .node rect,
+.mesh a.node:hover rect {
+  fill: transparent;
+  stroke: none;
+}
+
+.mesh .name {
+  fill: var(--ink);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.mesh .tag {
+  fill: var(--ink-2);
+  font: 14px var(--sans);
+}
+
+.mesh g.node[role='button'] {
+  cursor: pointer;
+}
+
+.mesh .node:hover .name,
+.mesh .node:focus-visible .name {
+  text-decoration: underline;
+}
+
+.mesh .hit,
+.mesh .core {
+  fill: none;
+  stroke: transparent;
+}
+
+.mesh .hop:hover .line,
+.mesh .hop[data-hover] .line,
+.mesh .hop:focus-visible .line {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.mesh .hop .mark {
+  display: none;
+}
+
+.mesh [data-state='dim'] { opacity: 0.2; }
+.mesh .node[data-state='selected'] .name { fill: var(--accent); }
+.mesh .hop[data-state='in'] .line { stroke: var(--ink); stroke-width: 2.25; }
+.mesh .hop[data-state='in'] .head { fill: var(--ink); }
+.mesh .hop[data-state='out'] .line { stroke: var(--accent); stroke-width: 2.25; }
+.mesh .hop[data-state='out'] .head { fill: var(--accent); }
+.mesh .hop[data-state='both'] .line { stroke: var(--ink-2); stroke-width: 2.25; }
+.mesh .hop[data-state='both'] .head { fill: var(--ink-2); }
+.mesh .hop[data-state='selected'] .line { stroke: var(--accent); stroke-width: 4; }
+.mesh .hop[data-state='selected'] .head { fill: var(--accent); }
+
+/* The field lens colours each line by its effect; selection then shows through weight and fading. */
+[data-lens] .mesh .hop[data-effect] .line { stroke: var(--effect); }
+[data-lens] .mesh .hop[data-effect] .head { fill: var(--effect); }
+[data-lens] .mesh .hop:not([data-state]) .line { stroke-width: 2.5; }
+[data-lens] .mesh .hop .mark { display: inline; }
+[data-lens] .mesh .hop .mark circle { fill: var(--surface); stroke: var(--effect); stroke-width: 2; }
+[data-lens] .mesh .hop .mark text { fill: var(--ink); font: 700 13px var(--sans); }
+[data-lens] .mesh .hop[data-effect='none']:not([data-state]) { opacity: 0.35; }
+[data-lens] .mesh .hop[data-effect='none'] .mark { display: none; }
+
+.mesh-list,
+.lens-flows {
+  display: none;
+}
+
+.panel {
+  border-top: 2px solid var(--ink);
+  padding-top: 0.75rem;
+}
+
+.panel h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.panel h4 {
+  margin: 0.5rem 0 0.25rem;
+  font: 600 1rem var(--sans);
+}
+
+.panel p {
+  margin: 0.4rem 0;
+}
+
+.effects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2rem;
+  margin: 0.5rem 0;
+}
+
+.effects > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.effects dd {
+  margin: 0;
+}
+
+.effects .badge {
+  white-space: normal;
+}
+
+.directions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2rem;
+}
+
+.directions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directions a {
+  display: inline-block;
+  min-height: 24px;
+}
+
+.hop-list {
+  margin-top: 1rem;
+}
+
+.hop-list summary {
+  cursor: pointer;
+  margin: 0.5rem 0;
+}
+
+/* Fields and databases */
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  gap: 0.5rem 2rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.entry h3 {
+  margin: 0;
+}
+
+.entry ul,
+.lens-flows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry li,
+.lens-flows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.15rem 0;
+}
+
+.entry .also,
+.lens-flows .also {
+  display: inline;
+  margin: 0;
+}
+
+.entry p {
+  margin: 0.4rem 0 0;
+}
+
+.database-index ul {
+  columns: 2;
+  column-gap: 3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.database-index li {
+  break-inside: avoid;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  font: 500 1.35rem/1.35 var(--serif);
+}
+
+.database-index .muted {
+  font: 0.9rem var(--sans);
+}
+
+/* Closing band */
+
+.band {
+  margin-top: var(--space-section);
+  padding: var(--space-section) 0;
+  background: var(--band);
+  color: var(--on-band);
+}
+
+.band ol {
+  max-width: 46rem;
+  font-size: 1.125rem;
+}
+
+.band li + li {
+  margin-top: 0.75rem;
+}
+
+.band a {
+  color: var(--on-band);
+}
+
+.band :focus-visible {
+  outline-color: var(--on-band);
+}
+
+.band code {
+  background: color-mix(in srgb, var(--on-band) 12%, transparent);
+}
+
+.band .guide {
+  display: inline-block;
+  margin-top: 1rem;
+  border: 1px solid var(--on-band);
+  padding: 0.6rem 1.25rem;
+  text-decoration: none;
+}
+
+@media (min-width: 48rem) {
+  /* Tall enough for every flow and database, so that the page below never moves. */
+  .panel {
+    height: 23.5rem;
+    overflow: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .body {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .opening,
+  .pair,
+  .directions,
+  .effects,
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pair figure + figure {
+    padding: 1.5rem 0 0;
+    margin-top: 1.5rem;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .pair figure {
+    padding-right: 0;
+  }
+
+  .stood li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .database-index ul {
+    columns: 1;
+  }
+
+  /* A compact strip of numbered dots; only the current stop is named, under them. */
+  .stage[data-js] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'route'
+      'track'
+      'controls'
+      'cards';
+    row-gap: 1rem;
+  }
+
+  .stage[data-js] .route ol {
+    position: relative;
+    margin: 0;
+    padding-bottom: 5.5rem;
+  }
+
+  .stage[data-js] .route li {
+    position: static;
+  }
+
+  .route li::before,
+  .route li::after {
+    display: none;
+  }
+
+  .stage[data-js] .route .dot {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+  }
+
+  .route a[data-passed] .dot,
+  .route a[aria-current='step'] .dot {
+    color: var(--plane);
+  }
+
+  .stage[data-js] .route a:not([aria-current]) .stop {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stage[data-js] .route a[aria-current='step'] .stop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  .stage:not([data-js]) .route ol {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .stage:not([data-js]) .route a {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .stage:not([data-js]) .route .stop > span {
+    display: inline;
+  }
+
+  .track article {
+    padding-left: 0;
+  }
+
+  .number {
+    display: none;
+  }
+
+  .stage[data-js] .track article {
+    flex-basis: 100%;
+    border-left: 0;
+  }
+
+  .stage[data-js] .track::after {
+    display: none;
+  }
+
+  .stage[data-js] .step-controls {
+    padding-left: 0;
+    justify-content: space-between;
+  }
+
+  .map,
+  .map-note {
+    display: none;
+  }
+
+  .mesh-list,
+  .lens-flows:not([hidden]) {
+    display: block;
+  }
+
+  .lens-flows {
+    margin-bottom: 1rem;
+  }
+
+  /* Child selectors: the panel opens inside a row, and keeps its own looks. */
+  .mesh-list > div > h3 {
+    margin: 1.25rem 0 0.25rem;
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+
+  .mesh-list > div > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mesh-list > div > ul > li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mesh-list .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    text-decoration: none;
+    color: var(--ink);
+    font: 500 1.35rem/1.3 var(--serif);
+  }
+
+  .mesh-list .tag {
+    white-space: nowrap;
+    font: 0.9rem var(--sans);
+    color: var(--ink-2);
+  }
+
+  .mesh-list [data-state='selected'] .name {
+    color: var(--accent);
+  }
+
+  .mesh-list [data-state='dim'] {
+    opacity: 0.55;
+  }
+
+  .mesh-list .panel {
+    margin-bottom: 1rem;
+  }
+}

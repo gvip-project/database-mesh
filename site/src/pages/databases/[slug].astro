@@ -1,0 +1,79 @@
+---
+import DiagramSvg from '../../components/DiagramSvg.astro';
+import HopList from '../../components/HopList.astro';
+import Base from '../../layouts/Base.astro';
+import { anchor, renderNodes } from '../../lib/markdown.ts';
+import type { RootContent, Section } from '../../lib/model.ts';
+import { getSite } from '../../lib/site-data.ts';
+import { editUrl, href, sourceUrl } from '../../lib/urls.ts';
+import { layoutLabelled, nameOf } from '../../lib/view.ts';
+
+export async function getStaticPaths() {
+  const mesh = await getSite();
+  return mesh.databases.map((page) => ({ params: { slug: page.slug } }));
+}
+
+const mesh = await getSite();
+const page = mesh.databases.find((candidate) => candidate.slug === Astro.params.slug)!;
+const file = `databases/${page.slug}.md`;
+const key = mesh.nodes.find((node) => node.page === page.slug)!.key;
+const incoming = mesh.hops.filter((hop) => hop.to === key);
+const outgoing = mesh.hops.filter((hop) => hop.from === key);
+const indirect = mesh.indirect.filter((flow) => flow.from === key || flow.to === key);
+const laid = await layoutLabelled(page.localDiagram);
+const render = (nodes: RootContent[]) =>
+  renderNodes(nodes.filter((node) => !(node.type === 'code' && node.lang === 'mermaid')), { file, startLine: 1, endLine: 1 });
+const glance = page.sections.find((section) => section.heading.startsWith('At a glance'));
+const local = page.sections.find((section) => section.heading.startsWith('Local mesh'));
+const rest: Section[] = page.sections.filter((section) => section !== glance && section !== local);
+---
+<Base title={page.title}>
+  <p class="breadcrumb"><a href={href('databases')}>Databases</a> / {page.title}</p>
+  <h1 id={anchor(page.title)}>{page.title}</h1>
+  <p><a href={editUrl(file)}>Edit this page</a></p>
+  <Fragment set:html={render(page.summary)} />
+
+  {glance && (
+    <section>
+      <h2 id={glance.anchor}>{glance.heading}</h2>
+      <div class="scroll glance" tabindex="0" set:html={render(glance.nodes)} />
+    </section>
+  )}
+
+  <section>
+    <h2>Incoming flows</h2>
+    <HopList mesh={mesh} hops={incoming} />
+    <h2>Outgoing flows</h2>
+    <HopList mesh={mesh} hops={outgoing} />
+  </section>
+
+  <section>
+    <h2 id={local?.anchor}>{local?.heading ?? 'Local mesh'}</h2>
+    <DiagramSvg mesh={mesh} diagram={page.localDiagram} laid={laid} label={`Local mesh of ${page.title}`} />
+    {local && <Fragment set:html={render(local.nodes)} />}
+  </section>
+
+  <section>
+    <h2>Indirect influence</h2>
+    {indirect.length === 0 ? (
+      <p class="muted">None is documented.</p>
+    ) : (
+      <ul>
+        {indirect.map((flow) => (
+          <li>
+            <strong>{nameOf(mesh, flow.from)} → {nameOf(mesh, flow.to)}:</strong>
+            {flow.text}
+            <a href={sourceUrl(flow.ref)}>source</a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  {rest.map((section) => (
+    <section>
+      <h2 id={section.anchor}>{section.heading}</h2>
+      <Fragment set:html={render(section.nodes)} />
+    </section>
+  ))}
+</Base>

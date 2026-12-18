@@ -1,0 +1,34 @@
+---
+import type { Mesh } from '../lib/model.ts';
+import { href } from '../lib/urls.ts';
+
+interface Props {
+  mesh: Mesh;
+}
+const { mesh } = Astro.props;
+const known = new Set(mesh.groups.map((group) => group.id));
+const zones = [
+  ...mesh.groups.map((group) => ({ title: group.title, nodes: mesh.nodes.filter((node) => node.group === group.id) })),
+  { title: 'Other', nodes: mesh.nodes.filter((node) => !known.has(node.group)) },
+].filter((zone) => zone.nodes.length);
+---
+<div class="mesh-list">
+  {zones.map((zone) => (
+    <div>
+      <h3>{zone.title}</h3>
+      <ul>
+        {zone.nodes.map((node) => {
+          const Row = node.page ? 'a' : 'span';
+          return (
+            <li>
+              <Row class="row" href={node.page ? href(`databases/${node.page}`) : undefined} data-row={node.key}>
+                <span class="name">{node.name}</span>
+                <span class="tag" data-tag></span>
+              </Row>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</div>

@@ -1,0 +1,19 @@
+---
+import type { Mesh } from '../lib/model.ts';
+import { href } from '../lib/urls.ts';
+
+interface Props {
+  mesh: Mesh;
+}
+const { mesh } = Astro.props;
+---
+<section class="database-index wrap">
+  <h2>The databases in the mesh</h2>
+  <ul>
+    {mesh.nodes.map((node) => (
+      <li>
+        {node.page ? <a href={href(`databases/${node.page}`)}>{node.name}</a> : <Fragment><span>{node.name}</span> <span class="muted">No page yet</span></Fragment>}
+      </li>
+    ))}
+  </ul>
+</section>

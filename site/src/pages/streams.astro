@@ -1,0 +1,72 @@
+---
+import CellEffects from '../components/CellEffects.astro';
+import Legend from '../components/Legend.astro';
+import StreamStrip from '../components/StreamStrip.astro';
+import Base from '../layouts/Base.astro';
+import { FIELDS } from '../lib/effects.ts';
+import { getSite } from '../lib/site-data.ts';
+import { findStreams } from '../lib/streams.ts';
+import { href } from '../lib/urls.ts';
+import { hopName } from '../lib/view.ts';
+
+const mesh = await getSite();
+const has = (key: string) => mesh.nodes.some((node) => node.key === key);
+// The longest journey in the mesh today; any pair of ends will do if these are gone.
+const from = has('cnas') ? 'cnas' : mesh.nodes[0]!.key;
+const to = has('vulnerablecode') ? 'vulnerablecode' : mesh.nodes.at(-1)!.key;
+const { paths } = findStreams(mesh.hops, from, to);
+const hopBetween = (a: string, b: string) => mesh.hops.find((hop) => hop.from === a && hop.to === b)!;
+const graph = {
+  edges: mesh.hops.map((hop) => ({ from: hop.from, to: hop.to, slug: hop.slug })),
+  names: Object.fromEntries(mesh.nodes.map((node) => [node.key, node.name])),
+};
+---
+<Base title="Streams">
+  <h1>Streams</h1>
+  <p>
+    Pick where data starts and where you consume it, and see every path between them.
+    Each column is one hop and shows only what is documented about that hop:
+    nothing is carried over from one hop to the next.
+  </p>
+  <div data-stream-explorer>
+    <form class="controls" data-controls hidden>
+      <label>
+        From
+        <select name="from">
+          {mesh.nodes.map((node) => <option value={node.key} selected={node.key === from}>{node.name}</option>)}
+        </select>
+      </label>
+      <label>
+        To
+        <select name="to">
+          {mesh.nodes.map((node) => <option value={node.key} selected={node.key === to}>{node.name}</option>)}
+        </select>
+      </label>
+    </form>
+    <noscript><p class="muted">Choosing other ends needs JavaScript. These are the paths from CNAs to VulnerableCode.</p></noscript>
+    <p data-status aria-live="polite">{paths.length} paths</p>
+    <div data-results>
+      {paths.map((path) => (
+        <StreamStrip mesh={mesh} hops={path.slice(1).map((key, index) => hopBetween(path[index]!, key))} />
+      ))}
+    </div>
+
+    <script type="application/json" data-graph is:inline set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />
+    <template data-skeleton><StreamStrip mesh={mesh} hops={[]} /></template>
+    {mesh.hops.map((hop) => (
+      <template data-hop={hop.slug}>
+        <tr>
+          <th scope="col"><a href={href(`hops/${hop.slug}`)}>{hopName(mesh, hop)}</a></th>
+          {FIELDS.map(({ id }) => <td><CellEffects cell={hop.fields[id]} /></td>)}
+        </tr>
+      </template>
+    ))}
+  </div>
+  <Legend />
+</Base>
+
+<script>
+  import { init } from '../client/stream-explorer.ts';
+  const root = document.querySelector<HTMLElement>('[data-stream-explorer]');
+  if (root) init(root);
+</script>

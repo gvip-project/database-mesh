@@ -1,0 +1,87 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time per branch, so that a slow build of an older commit is never deployed last.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # configure-pages reads the address of the Pages site.
+      pages: read
+    env:
+      DEPLOY: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run check
+      - id: pages
+        if: env.DEPLOY == 'true'
+        uses: actions/configure-pages@v6
+      # Pull requests build under the repository name, so that base-path mistakes show before a merge.
+      - name: Set the address the site is built for
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_PATH: ${{ steps.pages.outputs.base_path }}
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+        run: |
+          if [ "$DEPLOY" = true ]; then
+            echo "SITE_URL=$ORIGIN"
+            echo "BASE_PATH=$PAGES_PATH"
+          else
+            echo "BASE_PATH=/$REPOSITORY_NAME"
+          fi >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: npm run check:dist
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
+      # The screenshots and traces show what went wrong.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-test-results
+          path: site/test-results
+          if-no-files-found: ignore
+      - if: env.DEPLOY == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

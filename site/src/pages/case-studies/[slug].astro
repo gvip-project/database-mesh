@@ -1,0 +1,89 @@
+---
+import DiagramSvg from '../../components/DiagramSvg.astro';
+import Base from '../../layouts/Base.astro';
+import { anchor, renderNodes } from '../../lib/markdown.ts';
+import type { RootContent } from '../../lib/model.ts';
+import { getSite } from '../../lib/site-data.ts';
+import { editUrl, href } from '../../lib/urls.ts';
+import { layoutLabelled } from '../../lib/view.ts';
+
+export async function getStaticPaths() {
+  const mesh = await getSite();
+  return mesh.caseStudies.map((study) => ({ params: { slug: study.slug } }));
+}
+
+const mesh = await getSite();
+const study = mesh.caseStudies.find((candidate) => candidate.slug === Astro.params.slug)!;
+const file = `case-studies/${study.slug}.md`;
+const laid = await layoutLabelled(study.journey);
+const render = (nodes: RootContent[]) =>
+  renderNodes(nodes.filter((node) => !(node.type === 'code' && node.lang === 'mermaid')), { file, startLine: 1, endLine: 1 });
+// The diagram the stepper highlights has to be in view, so it comes before the timeline.
+const order = ['The record', "The record's journey", 'Timeline', 'State per database'];
+const rank = (heading: string) => {
+  const at = order.findLastIndex((name) => heading.startsWith(name));
+  return at < 0 ? order.length : at;
+};
+const sections = [...study.sections].sort((a, b) => rank(a.heading) - rank(b.heading));
+const pageOf = (key: string | undefined) => mesh.nodes.find((node) => node.key === key)?.page;
+---
+<Base title={study.title}>
+  <p class="breadcrumb"><a href={href('case-studies')}>Case studies</a></p>
+  <h1 id={anchor(study.title)}>{study.title}</h1>
+  <p><a href={editUrl(file)}>Edit this page</a></p>
+  <Fragment set:html={render(study.summary)} />
+
+  <div data-case-stepper>
+    {sections.map((section) => (
+      <section>
+        <h2 id={section.anchor}>{section.heading}</h2>
+        {section.heading.startsWith('Timeline') ? (
+          <Fragment>
+            <div class="controls" data-controls hidden>
+              <button type="button" data-previous>Previous event</button>
+              <button type="button" data-next>Next event</button>
+              <p data-step-status aria-live="polite"></p>
+            </div>
+            <ol class="timeline">
+              {study.timeline.map((event) => (
+                <li data-node={event.node}>
+                  <time>{event.date}</time>
+                  <strong>{mesh.nodes.find((node) => node.key === event.node)?.name ?? event.name}</strong>
+                  <span set:html={render(event.event)} />
+                </li>
+              ))}
+            </ol>
+          </Fragment>
+        ) : section.heading.startsWith('State per database') ? (
+          <div class="scroll" tabindex="0">
+            <table class="stacked">
+              <thead><tr><th scope="col">Database</th><th scope="col">State</th><th scope="col">What is wrong</th></tr></thead>
+              <tbody>
+                {study.states.rows.map((row) => (
+                  <tr>
+                    <th scope="row">{pageOf(row.node) ? <a href={href(`databases/${pageOf(row.node)}`)}>{row.name}</a> : row.name}</th>
+                    <td set:html={render(row.state)} />
+                    <td set:html={render(row.wrong)} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : section.heading.startsWith("The record's journey") ? (
+          <Fragment>
+            <Fragment set:html={render(section.nodes)} />
+            <DiagramSvg mesh={mesh} diagram={study.journey} laid={laid} label="The record's journey through the mesh" />
+          </Fragment>
+        ) : (
+          <div class="scroll" set:html={render(section.nodes)} />
+        )}
+      </section>
+    ))}
+  </div>
+</Base>
+
+<script>
+  import { init } from '../../client/case-stepper.ts';
+  const root = document.querySelector<HTMLElement>('[data-case-stepper]');
+  if (root) init(root);
+</script>

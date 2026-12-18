@@ -1,0 +1,26 @@
+---
+import type { Mesh } from '../lib/model.ts';
+import { fieldIndex } from '../lib/view.ts';
+import FlowEffects from './FlowEffects.astro';
+
+interface Props {
+  mesh: Mesh;
+}
+const { mesh } = Astro.props;
+---
+<section class="field-entries wrap">
+  <h2>Seven fields, and what is known about each</h2>
+  {fieldIndex(mesh).map(({ field, documented, undocumented }) => (
+    <div class="entry">
+      <h3>{field.label}</h3>
+      <div>
+        {documented.length > 0 && (
+          <ul>
+            <FlowEffects mesh={mesh} hops={documented} field={field.id} />
+          </ul>
+        )}
+        <p class="muted">Not documented on {undocumented} {undocumented === 1 ? 'flow' : 'flows'}</p>
+      </div>
+    </div>
+  ))}
+</section>

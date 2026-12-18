@@ -1,0 +1,26 @@
+---
+import type { StoryStep } from '../lib/model.ts';
+import { displayDate } from '../lib/story.ts';
+
+interface Props {
+  steps: StoryStep[];
+}
+const { steps } = Astro.props;
+---
+<nav class="route" aria-label="The stops of the story">
+  <ol data-route>
+    {steps.map((step, index) => (
+      <li data-turn={step.turn}>
+        <a href={`#step-${index + 1}`} aria-current={index === 0 ? 'step' : undefined}>
+          <span class="dot" aria-hidden="true">{index + 1}</span>
+          <span class="stop">
+            <span class="date">{displayDate(step.date)}</span>{" "}
+            <span class="database">{step.name}</span>{" "}
+            {step.turn === 'arrival' && <span class="turn"><span aria-hidden="true">→</span> To {step.name}</span>}
+            {step.turn === 'again' && <span class="turn"><span aria-hidden="true">↻</span> Again at {step.name}</span>}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>

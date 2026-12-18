@@ -1,0 +1,42 @@
+---
+import type { Mesh, MeshNode } from '../lib/model.ts';
+import { reach } from '../lib/streams.ts';
+import { href } from '../lib/urls.ts';
+import { hopName, nameOf } from '../lib/view.ts';
+
+interface Props {
+  mesh: Mesh;
+  node: MeshNode;
+}
+const { mesh, node } = Astro.props;
+const { upstream, downstream } = reach(mesh.hops, node.key);
+const directions = [
+  { title: 'Upstream', further: 'Further up', all: upstream, flows: mesh.hops.filter((hop) => hop.to === node.key), end: 'from' as const },
+  { title: 'Downstream', further: 'Further down', all: downstream, flows: mesh.hops.filter((hop) => hop.from === node.key), end: 'to' as const },
+].map((direction) => ({
+  ...direction,
+  beyond: [...direction.all].filter((key) => !direction.flows.some((hop) => hop[direction.end] === key)),
+}));
+---
+<h3 data-panel-title tabindex="-1">{node.name}</h3>
+{node.detail && <p class="muted">{node.detail}</p>}
+{node.page ? (
+  <p><a href={href(`databases/${node.page}`)}>Open the database page</a></p>
+) : (
+  <p class="muted">No page yet</p>
+)}
+<div class="directions">
+  {directions.map(({ title, flows }) => (
+    <div>
+      <h4>{title}</h4>
+      {flows.length ? (
+        <ul>
+          {flows.map((hop) => <li><a href={href(`hops/${hop.slug}`)}>{hopName(mesh, hop)}</a></li>)}
+        </ul>
+      ) : (
+        <p class="muted">No flow is documented.</p>
+      )}
+    </div>
+  ))}
+</div>
+{directions.map(({ further, beyond }) => beyond.length > 0 && <p class="beyond">{further}: {beyond.map((key) => nameOf(mesh, key)).join(', ')}</p>)}

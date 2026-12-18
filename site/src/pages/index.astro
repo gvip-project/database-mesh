@@ -1,0 +1,101 @@
+---
+import ClosingBand from '../components/ClosingBand.astro';
+import DatabaseIndex from '../components/DatabaseIndex.astro';
+import DatabasePanel from '../components/DatabasePanel.astro';
+import FieldEntries from '../components/FieldEntries.astro';
+import HopList from '../components/HopList.astro';
+import HopPanel from '../components/HopPanel.astro';
+import Journey from '../components/Journey.astro';
+import LensFlows from '../components/LensFlows.astro';
+import Legend from '../components/Legend.astro';
+import MeshGraph from '../components/MeshGraph.astro';
+import MeshList from '../components/MeshList.astro';
+import Mistakes from '../components/Mistakes.astro';
+import Opening from '../components/Opening.astro';
+import StoodRows from '../components/StoodRows.astro';
+import Base from '../layouts/Base.astro';
+import { FIELDS } from '../lib/effects.ts';
+import { getSiteData } from '../lib/site-data.ts';
+import { contributionSteps, featuredStudy } from '../lib/story.ts';
+import { layoutMesh } from '../lib/view.ts';
+import '../styles/home.css';
+
+const { corpus, mesh } = await getSiteData();
+const laid = await layoutMesh(mesh);
+const study = featuredStudy(mesh);
+const story = study?.story;
+const hint = 'Select a database to see what flows into it and out of it, or a flow to see what it does to the data.';
+---
+<Base title="The mesh" wide>
+  {study && story ? (
+    <Fragment>
+      <Opening story={story} />
+      <Journey mesh={mesh} study={study} story={story} />
+      <StoodRows mesh={mesh} study={study} />
+      {story.mistakes && <Mistakes story={story} />}
+    </Fragment>
+  ) : (
+    <div class="opening plain wrap">
+      <div>
+        <h1>How vulnerability data flows</h1>
+        <p class="lead"><strong>{mesh.databases.length}</strong> databases, <strong>{mesh.hops.length}</strong> flows between them and their sources.</p>
+      </div>
+    </div>
+  )}
+
+  <section id="mesh" class="whole-mesh wrap">
+    <h2>The whole mesh, flow by flow</h2>
+    <p class="intro">{story ? 'The story was one record. ' : ''}This is what each flow does in general.</p>
+
+    <div data-mesh-view>
+      <div class="controls" data-controls hidden>
+        <label>
+          Field lens
+          <select data-lens-select>
+            <option value="">Off</option>
+            {FIELDS.map((field) => <option value={field.id}>{field.label}</option>)}
+          </select>
+        </label>
+        <button type="button" data-clear>Clear selection</button>
+        <p data-lens-count aria-live="polite"></p>
+      </div>
+      <LensFlows mesh={mesh} />
+      <p class="muted map-note">Arrows show where data flows. Dashed lines are partial or unreliable flows.</p>
+      <div class="scroll map" tabindex="0"><MeshGraph mesh={mesh} laid={laid} /></div>
+      <p class="muted map-note" data-sides-note hidden>Ink: flows coming in from upstream. Crimson: flows going out downstream. Grey: both. The rest is faded.</p>
+      <MeshList mesh={mesh} />
+      <div class="map-note" data-lens-legend hidden><Legend /></div>
+      <div data-panel-home>
+        <section class="panel" data-panel-region aria-label="Details of the selection">
+          <p class="muted">{hint}</p>
+        </section>
+      </div>
+      <p class="unseen" role="status" data-mesh-status></p>
+
+      <details class="hop-list">
+        <summary>All flows as a list</summary>
+        <HopList mesh={mesh} hops={mesh.hops} />
+      </details>
+
+      <template data-panel="">
+        <p class="muted">{hint}</p>
+      </template>
+      {mesh.hops.map((hop) => (
+        <template data-panel={hop.slug}><HopPanel mesh={mesh} hop={hop} /></template>
+      ))}
+      {mesh.nodes.map((node) => (
+        <template data-panel={node.key}><DatabasePanel mesh={mesh} node={node} /></template>
+      ))}
+    </div>
+  </section>
+
+  <FieldEntries mesh={mesh} />
+  <DatabaseIndex mesh={mesh} />
+  <ClosingBand steps={contributionSteps(corpus.contributing)!} />
+</Base>
+
+<script>
+  import { init } from '../client/mesh-view.ts';
+  const root = document.querySelector<HTMLElement>('[data-mesh-view]');
+  if (root) init(root);
+</script>

@@ -1,0 +1,59 @@
+---
+import '@fontsource-variable/newsreader/wght.css';
+import { commit, editUrl, href } from '../lib/urls.ts';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** The page lays out its own widths. */
+  wide?: boolean;
+}
+const { title, description = 'How vulnerability data travels between databases, and what each hop does to it.', wide } = Astro.props;
+const nav = [
+  ['', 'Mesh'],
+  ['streams', 'Streams'],
+  ['fields', 'Fields'],
+  ['databases', 'Databases'],
+  ['case-studies', 'Case studies'],
+  ['contribute', 'Contribute'],
+] as const;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (route: string) => (route ? path.startsWith(href(route)) : path === href(''));
+const sha = commit();
+const built = new Date().toISOString().slice(0, 10);
+const repository = editUrl('').replace(/\/edit\/main\/$/, '');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <title>{title} · Vulnerability Database Mesh</title>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <a class="brand" href={href('')}>Vulnerability Database Mesh</a>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map(([route, label]) => (
+            <li><a href={href(route)} aria-current={current(route) ? 'page' : undefined}>{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="add" href={href('contribute#adding-a-database-page')}>Add a database</a>
+    </header>
+    <main id="content" class:list={{ wide }}>
+      <slot />
+    </main>
+    <footer>
+      <p>
+        Built from commit <a href={`${repository}/tree/${sha}`}>{sha.slice(0, 7)}</a> on {built}.
+        Observations are only as current as the Markdown they come from.
+      </p>
+    </footer>
+  </body>
+</html>

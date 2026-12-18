@@ -1,0 +1,26 @@
+---
+import { renderNodes } from '../lib/markdown.ts';
+import type { CaseStudy, Mesh } from '../lib/model.ts';
+import { STATUS_LABELS, stoodHeading } from '../lib/story.ts';
+import { href } from '../lib/urls.ts';
+
+interface Props {
+  mesh: Mesh;
+  study: CaseStudy;
+}
+const { mesh, study } = Astro.props;
+const ref = { ...study.ref, file: `case-studies/${study.slug}.md` };
+const pageOf = (key: string | undefined) => mesh.nodes.find((node) => node.key === key)?.page;
+---
+<section class="stood wrap">
+  <h2>{stoodHeading(study.states.asOf)}</h2>
+  <ul>
+    {study.states.rows.map((row) => (
+      <li data-status-row={row.status ?? 'none'}>
+        <h3>{pageOf(row.node) ? <a href={href(`databases/${pageOf(row.node)}`)}>{row.name}</a> : row.name}</h3>
+        <p class="status"><span aria-hidden="true">{STATUS_LABELS[row.status ?? 'none'].symbol}</span> {STATUS_LABELS[row.status ?? 'none'].label}</p>
+        <div class="note" set:html={renderNodes(row.wrong, ref, { elsewhere: true, identifiers: true })} />
+      </li>
+    ))}
+  </ul>
+</section>

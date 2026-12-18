@@ -1,0 +1,29 @@
+---
+import type { Statement } from '../lib/model.ts';
+import { sourceUrl } from '../lib/urls.ts';
+import { KINDS } from '../lib/view.ts';
+import EffectBadge from './EffectBadge.astro';
+
+interface Props {
+  statements: Statement[];
+}
+// The same words often appear in two diagrams: show them once, with every place.
+const quotes = new Map<string, Statement[]>();
+for (const statement of Astro.props.statements) {
+  const key = `${statement.effect}|${statement.quote}`;
+  quotes.set(key, [...(quotes.get(key) ?? []), statement]);
+}
+---
+<ul class="evidence">
+  {[...quotes.values()].map((statements) => (
+    <li>
+      <q>{statements[0]!.quote}</q>
+      <span class="sources">
+        <EffectBadge effect={statements[0]!.effect} />
+        {statements.map(({ evidence }) => (
+          <a href={sourceUrl(evidence.ref)}>{evidence.ref.file}:{evidence.ref.startLine} ({KINDS[evidence.kind]})</a>
+        ))}
+      </span>
+    </li>
+  ))}
+</ul>

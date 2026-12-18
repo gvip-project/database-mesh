@@ -1,0 +1,19 @@
+---
+import type { FieldId, Hop, Mesh } from '../lib/model.ts';
+import { href } from '../lib/urls.ts';
+import { hopName } from '../lib/view.ts';
+import CellEffects from './CellEffects.astro';
+
+interface Props {
+  mesh: Mesh;
+  hops: Hop[];
+  field: FieldId;
+}
+const { mesh, hops, field } = Astro.props;
+---
+{hops.map((hop) => (
+  <li>
+    <a href={href(`hops/${hop.slug}`)} data-select={hop.slug}>{hopName(mesh, hop)}</a>
+    <CellEffects cell={hop.fields[field]} />
+  </li>
+))}

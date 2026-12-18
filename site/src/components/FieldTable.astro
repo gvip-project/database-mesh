@@ -1,0 +1,30 @@
+---
+import { FIELDS } from '../lib/effects.ts';
+import type { Hop } from '../lib/model.ts';
+import CellEffects from './CellEffects.astro';
+import Evidence from './Evidence.astro';
+
+interface Props {
+  hop: Hop;
+}
+const { hop } = Astro.props;
+---
+<table class="fields stacked">
+  <thead>
+    <tr><th scope="col">Field</th><th scope="col">Effect</th><th scope="col">What the pages say</th></tr>
+  </thead>
+  <tbody>
+    {FIELDS.map(({ id, label }) => {
+      const cell = hop.fields[id];
+      return (
+        <tr data-field={id}>
+          <th scope="row">{label}</th>
+          <td>
+            <CellEffects cell={cell} />
+          </td>
+          <td>{cell.statements.length > 0 && <Evidence statements={cell.statements} />}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>

@@ -1,0 +1,34 @@
+---
+import { renderNodes } from '../lib/markdown.ts';
+import type { Story } from '../lib/model.ts';
+
+interface Props {
+  story: Story;
+}
+const { story } = Astro.props;
+const { over, misses } = story.mistakes!;
+const render = (nodes: typeof over.statement) => renderNodes(nodes, story.ref, { elsewhere: true, identifiers: true });
+// A field of flagged artifacts, of which one is affected. It shows a proportion, never a number.
+const columns = 10;
+const squares = Array.from({ length: 50 }, (_, index) => ({ x: (index % columns) * 28 + 1, y: Math.floor(index / columns) * 28 + 1, affected: index === 23 }));
+const width = Math.max(2, [...misses.figure].length) * 75 + 20;
+---
+<section class="mistakes wrap">
+  <h2>Same vulnerability, opposite mistakes</h2>
+  <div class="pair">
+    <figure>
+      <p class="statement" set:html={render(over.statement)} />
+      <svg class="field" viewBox="0 0 280 140" aria-hidden="true">
+        {squares.map(({ x, y, affected }) => <rect class:list={{ affected }} x={x} y={y} width="20" height="20" />)}
+      </svg>
+      <p class="key"><span aria-hidden="true">□</span> flagged <span aria-hidden="true">■</span> affected</p>
+      <figcaption>{over.figure}</figcaption>
+    </figure>
+    <figure>
+      <p class="statement" set:html={render(misses.statement)} />
+      <svg class="missed" viewBox={`0 0 ${width} 160`} style={`max-width:${width}px`} role="img" aria-label={misses.figure}>
+        <text x="4" y="128">{misses.figure}</text>
+      </svg>
+    </figure>
+  </div>
+</section>

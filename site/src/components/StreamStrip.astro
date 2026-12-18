@@ -1,0 +1,38 @@
+---
+import { FIELDS } from '../lib/effects.ts';
+import type { Hop, Mesh } from '../lib/model.ts';
+import { href } from '../lib/urls.ts';
+import { hopName, nameOf } from '../lib/view.ts';
+import CellEffects from './CellEffects.astro';
+
+interface Props {
+  mesh: Mesh;
+  /** Empty for the skeleton the browser fills. */
+  hops: Hop[];
+}
+const { mesh, hops } = Astro.props;
+const title = hops.length ? [hops[0]!.from, ...hops.map((hop) => hop.to)].map((key) => nameOf(mesh, key)).join(' → ') : '';
+---
+<section class="stream">
+  <h3>{title}</h3>
+  <div class="scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Field</th>
+          {hops.map((hop) => (
+            <th scope="col"><a href={href(`hops/${hop.slug}`)}>{hopName(mesh, hop)}</a></th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {FIELDS.map(({ id, label }) => (
+          <tr data-field={id}>
+            <th scope="row">{label}</th>
+            {hops.map((hop) => <td><CellEffects cell={hop.fields[id]} /></td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

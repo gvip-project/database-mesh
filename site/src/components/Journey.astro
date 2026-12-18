@@ -1,0 +1,57 @@
+---
+import { renderNodes } from '../lib/markdown.ts';
+import type { CaseStudy, Mesh, Story } from '../lib/model.ts';
+import { displayDate } from '../lib/story.ts';
+import { href } from '../lib/urls.ts';
+import RecordCard from './RecordCard.astro';
+import RouteLine from './RouteLine.astro';
+
+interface Props {
+  mesh: Mesh;
+  study: CaseStudy;
+  story: Story;
+}
+const { mesh, study, story } = Astro.props;
+const pageOf = (key: string | undefined) => mesh.nodes.find((node) => node.key === key)?.page;
+---
+<section class="journey" aria-label="The record's journey, step by step">
+  <div class="stage wrap" data-journey>
+    {/* Before the first paint, so that the layout does not jump. */}
+    <script is:inline>document.currentScript.parentElement.setAttribute('data-js', '')</script>
+    <RouteLine steps={story.steps} />
+    <div class="track" data-track tabindex="0" role="group" aria-label="The steps: scroll sideways, or use the left and right arrow keys">
+      {story.steps.map((step, index) => (
+        <article id={`step-${index + 1}`} data-step={index + 1}>
+          <span class="number" aria-hidden="true">{index + 1}</span>
+          <h2>{step.heading}</h2>
+          <p class="when">
+            <time datetime={step.date}>{displayDate(step.date)}</time>
+            {" · "}
+            {pageOf(step.node) ? <a href={href(`databases/${pageOf(step.node)}`)}>{step.name}</a> : <span>{step.name}</span>}
+          </p>
+          <div class="body" set:html={renderNodes(step.body, step.ref, { elsewhere: true, identifiers: true })} />
+          <ul class="step-sources">
+            {step.sources.map((link) => <li set:html={renderNodes([link], step.ref, { elsewhere: true })} />)}
+            <li><a href={href(`case-studies/${study.slug}#timeline`)}>Read the full timeline</a></li>
+          </ul>
+          <RecordCard step={step} />
+        </article>
+      ))}
+    </div>
+    <div class="cards" data-cards>
+      {story.steps.map((step, index) => <RecordCard step={step} stacked current={index === 0} />)}
+    </div>
+    <div class="step-controls">
+      <button type="button" data-previous aria-disabled="true"><span aria-hidden="true">←</span> Previous</button>
+      <p data-step-status>Step 1 of {story.steps.length}</p>
+      <button type="button" data-next>Next <span aria-hidden="true">→</span></button>
+      <span class="unseen" role="status" data-announce></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { init } from '../client/journey.ts';
+  const stage = document.querySelector<HTMLElement>('[data-journey]');
+  if (stage) init(stage);
+</script>

@@ -1,0 +1,12 @@
+---
+import type { FieldCell } from '../lib/model.ts';
+import EffectBadge from './EffectBadge.astro';
+
+interface Props {
+  cell: FieldCell;
+}
+// Everywhere a field's effect is shown, so that a second effect is never left out.
+const { primary, also } = Astro.props.cell;
+---
+<EffectBadge effect={primary} />
+{also.length > 0 && <span class="also">also {also.map((effect) => <EffectBadge effect={effect} />)}</span>}

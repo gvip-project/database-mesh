@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { CUES, EFFECTS, FIELDS, NEUTRAL_WORDS } from '../lib/effects.ts';
+import { renderNodes } from '../lib/markdown.ts';
+import { getSiteData } from '../lib/site-data.ts';
+import { sourceUrl } from '../lib/urls.ts';
+
+const { corpus, problems } = await getSiteData();
+const body = renderNodes(corpus.contributing.tree.children, { file: 'CONTRIBUTING.md', startLine: 1, endLine: 1 });
+const meaning = {
+  absent: EFFECTS.absent.label,
+  dropped: EFFECTS.dropped.label,
+  kept: EFFECTS.kept.label,
+  added: EFFECTS.added.label,
+  altered: EFFECTS.altered.label,
+  only: `${EFFECTS.filtered.label} (review, exploitation status); ${EFFECTS.altered.label} (other fields)`,
+  skip: `${EFFECTS.filtered.label} (review, exploitation status); ${EFFECTS.dropped.label} (other fields)`,
+};
+---
+<Base title="Contribute">
+  <Fragment set:html={body} />
+
+  <h2 id="recognised-wording">Recognised wording</h2>
+  <p>
+    The effects on this site are read from diagram edge labels and from the bullets under “Feeds into” and “Ingests from”.
+    A clause needs a field and, to say more than “carried”, a cue word.
+  </p>
+  <h3>Fields</h3>
+  <div class="scroll" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Words that name it</th></tr></thead>
+      <tbody>
+        {FIELDS.map((field) => (
+          <tr><th scope="row">{field.label}</th><td>{field.examples.map((example) => <Fragment><code>{example}</code>{' '}</Fragment>)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h3>Cue words</h3>
+  <div class="scroll" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Words</th><th scope="col">They describe the field named</th><th scope="col">Effect</th></tr></thead>
+      <tbody>
+        {CUES.map((cue) => (
+          <tr>
+            <td>{cue.words.map((word) => <Fragment><code>{word}</code>{' '}</Fragment>)}</td>
+            <td>{{ follows: 'after them', precedes: 'before them', either: 'after or before them' }[cue.direction]}</td>
+            <td>{meaning[cue.effect]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    <code>unreviewed</code> without “ignored” or “skipped” reads as review {EFFECTS.absent.label.toLowerCase()}.
+    Without a cue, a field counts as {EFFECTS.kept.label.toLowerCase()} in an edge label
+    or in a bullet's opening words (up to the first <code>;</code> <code>.</code> <code>:</code> or <code>(</code>),
+    and is otherwise only {EFFECTS.mentioned.label.toLowerCase()}.
+    It only counts as {EFFECTS.kept.label.toLowerCase()} if every other word around it is a database name, a number,
+    or one of the plain words below; any other word might say what happens to the field.
+    A clause with a negation that no cue reads, such as <code>not</code> or <code>except</code>,
+    or with a negated cue, such as <code>no longer drops</code>,
+    is also only {EFFECTS.mentioned.label.toLowerCase()}.
+  </p>
+  <h3>Plain words</h3>
+  <p>{NEUTRAL_WORDS.map((word) => <Fragment><code>{word}</code>{' '}</Fragment>)}</p>
+
+  <h2 id="current-disagreements">Current disagreements</h2>
+  {problems.length === 0 ? (
+    <p>The pages agree with each other.</p>
+  ) : (
+    <ul>
+      {problems.map((problem) => (
+        <li>{problem.message} <a href={sourceUrl(problem.ref)}>{problem.ref.file}:{problem.ref.startLine}</a></li>
+      ))}
+    </ul>
+  )}
+</Base>

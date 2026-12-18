@@ -1,0 +1,30 @@
+---
+import { FIELDS } from '../lib/effects.ts';
+import { renderNodes } from '../lib/markdown.ts';
+import type { StoryStep } from '../lib/model.ts';
+import { CHANGED, displayDate, RECORD_STATES } from '../lib/story.ts';
+
+interface Props {
+  step: StoryStep;
+  /** One of the cards stacked beside the track; `current` is the one shown first. */
+  stacked?: boolean;
+  current?: boolean;
+}
+const { step, stacked, current } = Astro.props;
+const label = (id: string) => FIELDS.find((field) => field.id === id)!.label;
+---
+<div class:list={['card', { own: !stacked }]} data-card={stacked ? '' : undefined} data-current={current ? '' : undefined}>
+  <p class="card-title">The record at {step.name}, {displayDate(step.date)}</p>
+  <dl>
+    {step.record.map((cell) => (
+      <div data-record={cell.state} data-changed={cell.changed ? '' : undefined}>
+        <dt>{label(cell.field)}</dt>
+        <dd>
+          <span class="state"><span aria-hidden="true">{RECORD_STATES[cell.state].symbol}</span> {RECORD_STATES[cell.state].label}</span>
+          {cell.value.length > 0 && <span class="value" set:html={renderNodes(cell.value, step.ref, { elsewhere: true, identifiers: true })} />}
+          {cell.changed && <span class="changed"><span aria-hidden="true">{CHANGED.symbol}</span> {CHANGED.label}</span>}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</div>

@@ -1,0 +1,15 @@
+---
+import type { Mesh } from '../lib/model.ts';
+import { fieldIndex } from '../lib/view.ts';
+import FlowEffects from './FlowEffects.astro';
+
+interface Props {
+  mesh: Mesh;
+}
+const { mesh } = Astro.props;
+---
+{fieldIndex(mesh).map(({ field, documented }) => (
+  <ul class="lens-flows" data-lens-flows={field.id} aria-label={`Flows that document ${field.label}`} hidden>
+    <FlowEffects mesh={mesh} hops={documented} field={field.id} />
+  </ul>
+))}
