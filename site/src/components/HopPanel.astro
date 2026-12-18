@@ -1,0 +1,26 @@
+---
+import { FIELDS } from '../lib/effects.ts';
+import type { Hop, Mesh } from '../lib/model.ts';
+import { href } from '../lib/urls.ts';
+import { hopName } from '../lib/view.ts';
+import CellEffects from './CellEffects.astro';
+
+interface Props {
+  mesh: Mesh;
+  hop: Hop;
+}
+const { mesh, hop } = Astro.props;
+// The quotes behind each effect, and what case studies observed, are on the flow's own page.
+---
+<h3 data-panel-title tabindex="-1">{hopName(mesh, hop)}</h3>
+{hop.dashed && <p class="flag">Partial or unreliable flow</p>}
+{!hop.inMaster && <p class="flag">Not in the README master graph</p>}
+<dl class="effects">
+  {FIELDS.map(({ id, label }) => (
+    <div data-field={id}>
+      <dt>{label}</dt>
+      <dd><CellEffects cell={hop.fields[id]} /></dd>
+    </div>
+  ))}
+</dl>
+<p><a href={href(`hops/${hop.slug}`)}>Everything about this flow</a></p>

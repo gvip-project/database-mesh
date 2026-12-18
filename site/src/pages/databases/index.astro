@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { renderNodes } from '../../lib/markdown.ts';
+import { getSiteData } from '../../lib/site-data.ts';
+import { href } from '../../lib/urls.ts';
+
+const { corpus, mesh } = await getSiteData();
+const columns = [...new Set(mesh.databases.flatMap((page) => Object.keys(page.index)))].filter(
+  (column) => column !== 'Database' && column !== 'Page',
+);
+const index = corpus.databaseIndex.tree.children;
+const after = index.slice(index.findIndex((node) => node.type === 'table') + 1);
+---
+<Base title="Databases">
+  <h1>Databases</h1>
+  <div class="scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr><th scope="col">Database</th>{columns.map((column) => <th scope="col">{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {mesh.databases.map((page) => (
+          <tr>
+            <th scope="row"><a href={href(`databases/${page.slug}`)}>{page.index.Database ?? page.title}</a></th>
+            {columns.map((column) => <td>{page.index[column]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <Fragment set:html={renderNodes(after, { file: 'databases/README.md', startLine: 1, endLine: 1 })} />
+</Base>

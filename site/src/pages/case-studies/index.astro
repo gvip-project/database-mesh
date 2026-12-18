@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { renderNodes } from '../../lib/markdown.ts';
+import { getSite } from '../../lib/site-data.ts';
+import { href } from '../../lib/urls.ts';
+
+const mesh = await getSite();
+---
+<Base title="Case studies">
+  <h1>Case studies</h1>
+  <p>One record traced through the mesh, showing where its data degraded.</p>
+  {mesh.caseStudies.map((study) => (
+    <article>
+      <h2><a href={href(`case-studies/${study.slug}`)}>{study.title}</a></h2>
+      <Fragment set:html={renderNodes(study.summary.slice(0, 1), { file: `case-studies/${study.slug}.md`, startLine: 1, endLine: 1 }, { elsewhere: true })} />
+    </article>
+  ))}
+</Base>

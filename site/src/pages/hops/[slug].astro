@@ -1,0 +1,78 @@
+---
+import FieldTable from '../../components/FieldTable.astro';
+import Base from '../../layouts/Base.astro';
+import { renderNodes } from '../../lib/markdown.ts';
+import { hopPlaces } from '../../lib/mesh.ts';
+import { getSite } from '../../lib/site-data.ts';
+import { href, sourceUrl } from '../../lib/urls.ts';
+import { hopName, nameOf } from '../../lib/view.ts';
+
+export async function getStaticPaths() {
+  const mesh = await getSite();
+  return mesh.hops.map((hop) => ({ params: { slug: hop.slug } }));
+}
+
+const mesh = await getSite();
+const hop = mesh.hops.find((candidate) => candidate.slug === Astro.params.slug)!;
+const destination = mesh.databases.find((page) => page.slug === mesh.nodes.find((node) => node.key === hop.to)?.page);
+const enrichment = destination?.sections.find((section) => section.heading.startsWith('Enrichment performed'));
+const places = hopPlaces(mesh, hop);
+const studies = mesh.caseStudies.filter((study) => hop.caseStudies.includes(study.slug));
+const end = (key: string) => {
+  const node = mesh.nodes.find((candidate) => candidate.key === key)!;
+  return { name: node.name, url: node.page ? href(`databases/${node.page}`) : undefined };
+};
+const [from, to] = [end(hop.from), end(hop.to)];
+---
+<Base title={hopName(mesh, hop)}>
+  <p class="breadcrumb"><a href={href('')}>Mesh</a> / Flow</p>
+  <h1>
+    {from.url ? <a href={from.url}>{from.name}</a> : from.name}
+    → {to.url ? <a href={to.url}>{to.name}</a> : to.name}
+  </h1>
+  {hop.dashed && <p class="flag">Partial or unreliable flow</p>}
+  {!hop.inMaster && <p class="flag">Not in the README master graph</p>}
+
+  <h2>What happens to each field</h2>
+  <div class="scroll" tabindex="0"><FieldTable hop={hop} /></div>
+
+  {destination && enrichment && (
+    <section>
+      <h2>Then, at {nameOf(mesh, hop.to)}</h2>
+      <p class="muted">“Enrichment performed”, as written on its page.</p>
+      <Fragment set:html={renderNodes(enrichment.nodes, { ...enrichment.ref, file: `databases/${destination.slug}.md` }, { elsewhere: true })} />
+    </section>
+  )}
+
+  <section>
+    <h2>Where this flow is documented</h2>
+    <ul class="places">
+      {places.map((place) => (
+        <li data-documented={String(place.documented)}>
+          <span aria-hidden="true">{place.documented ? '✓' : '✕'}</span>
+          {place.label}: {place.documented ? 'documented' : 'not documented'}
+          {place.evidence.map((item) => <a href={sourceUrl(item.ref)}>line {item.ref.startLine}</a>)}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {studies.length > 0 && (
+    <section class="observed">
+      <h2>Seen in a real record</h2>
+      <p class="muted">What one record went through. It is an observation, not a rule about how the databases behave.</p>
+      {studies.map((study) => {
+        const keys = new Map(study.journey.nodes.map((box) => [box.id, box.node]));
+        const labels = study.journey.edges
+          .filter((edge) => !edge.headless && keys.get(edge.from) === hop.from && keys.get(edge.to) === hop.to && edge.label)
+          .map((edge) => edge.label);
+        return (
+          <article>
+            <h3><a href={href(`case-studies/${study.slug}`)}>{study.title}</a></h3>
+            {labels.map((label) => <p>On this hop: <q>{label}</q></p>)}
+          </article>
+        );
+      })}
+    </section>
+  )}
+</Base>

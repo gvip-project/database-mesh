@@ -1,0 +1,35 @@
+---
+import { FIELDS } from '../lib/effects.ts';
+import type { Hop, Mesh } from '../lib/model.ts';
+import { href } from '../lib/urls.ts';
+import { hopName } from '../lib/view.ts';
+import CellEffects from './CellEffects.astro';
+
+interface Props {
+  mesh: Mesh;
+  hops: Hop[];
+}
+const { mesh, hops } = Astro.props;
+---
+{hops.length === 0 ? (
+  <p class="muted">No flow is documented.</p>
+) : (
+  <ul class="hops">
+    {hops.map((hop) => {
+      const documented = FIELDS.filter(({ id }) => hop.fields[id].primary !== null);
+      return (
+        <li>
+          <a href={href(`hops/${hop.slug}`)}>{hopName(mesh, hop)}</a>
+          {hop.dashed && <span class="flag">partial or unreliable</span>}
+          {documented.length === 0 ? (
+            <span class="muted">Nothing documented at field level</span>
+          ) : (
+            <ul class="badges">
+              {documented.map(({ id, label }) => <li>{label}: <CellEffects cell={hop.fields[id]} /></li>)}
+            </ul>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+)}

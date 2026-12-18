@@ -1,0 +1,42 @@
+---
+import CellEffects from '../components/CellEffects.astro';
+import Legend from '../components/Legend.astro';
+import Base from '../layouts/Base.astro';
+import { FIELDS } from '../lib/effects.ts';
+import { getSite } from '../lib/site-data.ts';
+import { href } from '../lib/urls.ts';
+import { hopName } from '../lib/view.ts';
+
+const mesh = await getSite();
+---
+<Base title="Fields">
+  <h1>Every flow, field by field</h1>
+  <p>
+    What the pages state about each field on each flow.
+    Empty spots are gaps in the documentation, and a good place to <a href={href('contribute')}>contribute</a>.
+  </p>
+  <Legend />
+  <div class="scroll" tabindex="0">
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th scope="col">Flow</th>
+          {FIELDS.map(({ id, label }) => (
+            <th scope="col">
+              {label}
+              <small>documented on {mesh.hops.filter((hop) => hop.fields[id].primary !== null).length} of {mesh.hops.length}</small>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {mesh.hops.map((hop) => (
+          <tr>
+            <th scope="row"><a href={href(`hops/${hop.slug}`)}>{hopName(mesh, hop)}</a></th>
+            {FIELDS.map(({ id }) => <td><CellEffects cell={hop.fields[id]} /></td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Base>

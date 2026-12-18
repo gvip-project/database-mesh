@@ -1,0 +1,17 @@
+---
+import type { List } from 'mdast';
+import { renderNodes } from '../lib/markdown.ts';
+import { href } from '../lib/urls.ts';
+
+interface Props {
+  steps: List;
+}
+const ref = { file: 'CONTRIBUTING.md', startLine: 1, endLine: 1 };
+---
+<section class="band">
+  <div class="wrap">
+    <h2>Is a database missing? Add it.</h2>
+    <Fragment set:html={renderNodes([Astro.props.steps], ref, { elsewhere: true })} />
+    <p><a class="guide" href={href('contribute')}>Read the contribution guide</a></p>
+  </div>
+</section>

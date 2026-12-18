@@ -1,0 +1,512 @@
+:root {
+  color-scheme: light dark;
+  /* Editorial: white ground, ink text, hairline rules, one crimson accent. */
+  --surface: #ffffff;
+  --plane: #ffffff;
+  --ink: #16130f;
+  --ink-2: #5f5a54;
+  /* Decorative hairlines. */
+  --line: #dcd8d2;
+  /* Idle curves and the borders of controls. */
+  --axis: #857f77;
+  --accent: #b0122b;
+  /* The closing band of the home page. */
+  --band: #16130f;
+  --on-band: #ffffff;
+  --serif: 'Newsreader Variable', 'Iowan Old Style', Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --space-section: clamp(4rem, 9vw, 8rem);
+  /* Effect colours, validated on both surfaces. A symbol and a label always go with them. */
+  --kept: #257de0;
+  --absent: #f47230;
+  --added: #00b894;
+  --altered: #f2a600;
+  --filtered: #6a4ce2;
+  --dropped: #ec4647;
+  --mentioned: #6f6f6f;
+  --none: #c2c2c2;
+  /* Status colours of the case-study journeys. */
+  --status-ok: #0aac23;
+  --status-degraded: #fbb315;
+  --status-diluted: #f18a59;
+  --status-missing: #dc3c3d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #141210;
+    --plane: #141210;
+    --ink: #f3efe9;
+    --ink-2: #b1aaa1;
+    --line: #38332e;
+    --axis: #8d867d;
+    --accent: #ff7d8c;
+    --band: #2a2521;
+    --on-band: #ffffff;
+    --kept: #338ced;
+    --absent: #e76624;
+    --added: #00a888;
+    --altered: #d28e05;
+    --filtered: #9887ef;
+    --dropped: #eb6263;
+    --mentioned: #9c9c9c;
+    --none: #474747;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font: 16px/1.55 var(--sans);
+}
+
+header,
+main,
+footer {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+
+/* The home page sets its own widths, so that the closing band runs edge to edge. */
+main.wide {
+  max-width: none;
+  padding: 0;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font: 600 1.35rem/1.3 var(--serif);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a,
+.brand,
+.add {
+  display: inline-block;
+  min-height: 24px;
+}
+
+.add {
+  margin-left: auto;
+  border: 1px solid var(--accent);
+  padding: 0.1rem 0.75rem;
+  text-decoration: none;
+}
+
+nav a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 0.5rem;
+  background: var(--surface);
+  padding: 0.5rem;
+  z-index: 1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 2.25rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin-top: 2rem;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  padding: 0 0.25em;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+td code {
+  margin-right: 0.35rem;
+  white-space: nowrap;
+}
+
+pre {
+  overflow-x: auto;
+}
+
+pre code {
+  overflow-wrap: normal;
+}
+
+.muted,
+.breadcrumb {
+  color: var(--ink-2);
+}
+
+.flag {
+  display: inline-block;
+  margin: 0 0.5rem 0 0;
+  border: 1px dashed var(--axis);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  font-size: 0.85rem;
+}
+
+.observed,
+.stream {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+
+.observed {
+  border-left: 4px solid var(--status-degraded);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.controls[hidden] {
+  display: none;
+}
+
+select,
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table {
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 0.93rem;
+}
+
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th small {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.glance td,
+.fields td:last-child {
+  min-width: 16rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.badge .symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: var(--effect);
+  color: var(--on-effect, #0b0b0b);
+}
+
+[data-effect='kept'] { --effect: var(--kept); }
+[data-effect='added'] { --effect: var(--added); }
+[data-effect='altered'] { --effect: var(--altered); }
+[data-effect='filtered'] { --effect: var(--filtered); --on-effect: #ffffff; }
+[data-effect='dropped'] { --effect: var(--dropped); }
+[data-effect='absent'] { --effect: var(--absent); }
+[data-effect='mentioned'] { --effect: var(--mentioned); --on-effect: #ffffff; }
+[data-effect='none'] { --effect: var(--none); }
+
+@media (prefers-color-scheme: dark) {
+  [data-effect='filtered'],
+  [data-effect='mentioned'] { --on-effect: #0b0b0b; }
+  [data-effect='none'] { --on-effect: #efefef; }
+}
+
+.legend,
+.badges,
+.hops,
+.places,
+.evidence {
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0;
+}
+
+.legend,
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.badges {
+  font-size: 0.85rem;
+}
+
+.hops > li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.hops > li > * + * {
+  margin-left: 0.5rem;
+}
+
+.hops .badges {
+  margin-left: 0;
+}
+
+.evidence li + li {
+  margin-top: 0.6rem;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.also {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.also .badge {
+  margin-left: 0.3rem;
+}
+
+.badges .also {
+  display: inline;
+  margin-left: 0.3rem;
+}
+
+.places a {
+  margin-left: 0.5rem;
+}
+
+/* Diagrams */
+
+.diagram {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.diagram {
+  width: 100%;
+  height: auto;
+}
+
+.diagram text {
+  fill: var(--ink);
+}
+
+.node rect {
+  fill: var(--surface);
+  stroke: var(--axis);
+  stroke-width: 1.5;
+}
+
+.node.external rect {
+  stroke-dasharray: 2 3;
+}
+
+a.node:hover rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+[data-status='OK'] rect { stroke: var(--status-ok); stroke-width: 3; }
+[data-status='DEGRADED'] rect { stroke: var(--status-degraded); stroke-width: 3; }
+[data-status='DILUTED'] rect { stroke: var(--status-diluted); stroke-width: 3; }
+[data-status='MISSING'] rect { stroke: var(--status-missing); stroke-width: 3; stroke-dasharray: 6 4; }
+
+.line {
+  fill: none;
+  stroke: var(--axis);
+  stroke-width: 1.5;
+}
+
+.head {
+  fill: var(--axis);
+}
+
+.dashed .line {
+  stroke-dasharray: 5 5;
+}
+
+.label rect {
+  fill: var(--surface);
+  opacity: 0.92;
+}
+
+.diagram .label text {
+  font-size: 11.5px;
+  fill: var(--ink-2);
+}
+
+[data-state] { transition: opacity 0.2s; }
+.diagram [data-state='dim'] { opacity: 0.35; }
+.diagram .node[data-state='current'] rect { stroke: var(--accent); stroke-width: 4; }
+
+.timeline li {
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--line);
+}
+
+.timeline li > * + * {
+  margin-left: 0.5rem;
+}
+
+.timeline li[aria-current='step'] {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.timeline span p {
+  display: inline;
+}
+
+/* On narrow screens diagrams scroll inside their own box, and tables of prose are stacked:
+   side by side, the column that says the most would be out of view. */
+@media (max-width: 40rem) {
+  .stacked,
+  .stacked tbody,
+  .stacked tr,
+  .stacked th,
+  .stacked td,
+  .glance table,
+  .glance tbody,
+  .glance tr,
+  .glance td {
+    display: block;
+  }
+
+  .stacked,
+  .glance table {
+    width: 100%;
+  }
+
+  .stacked thead,
+  .glance thead {
+    display: none;
+  }
+
+  .stacked tr,
+  .glance tr {
+    margin-bottom: 0.75rem;
+  }
+
+  .glance td,
+  .fields td:last-child {
+    min-width: 0;
+  }
+
+  .stacked td:empty {
+    display: none;
+  }
+
+  td code {
+    white-space: normal;
+  }
+
+  /* A table from the Markdown has no scrolling box around it. */
+  main > table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,26 @@
+---
+import { renderNodes } from '../lib/markdown.ts';
+import type { Story } from '../lib/model.ts';
+
+interface Props {
+  story: Story;
+}
+const { story } = Astro.props;
+const render = (nodes: Story['lead']) => renderNodes(nodes, story.ref, { elsewhere: true, identifiers: true });
+const lead = story.lead.flatMap((node) => (node.type === 'paragraph' ? [...node.children, { type: 'text' as const, value: ' ' }] : []));
+---
+<div class="opening wrap">
+  <div>
+    <h1>{story.headline}</h1>
+    <p class="lead"><Fragment set:html={render(lead)} /> Step through it below.</p>
+    <p><a class="to-map" href="#mesh">Skip to the full map</a></p>
+  </div>
+  <dl class="facts">
+    {story.facts.map(([name, value]) => (
+      <div>
+        <dt>{name}</dt>
+        <dd set:html={render(value)} />
+      </div>
+    ))}
+  </dl>
+</div>

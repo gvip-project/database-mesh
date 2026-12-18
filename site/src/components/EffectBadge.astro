@@ -1,0 +1,11 @@
+---
+import { EFFECTS } from '../lib/effects.ts';
+import type { Effect } from '../lib/model.ts';
+
+interface Props {
+  effect: Effect | null;
+}
+const effect = Astro.props.effect ?? 'none';
+const { label, symbol } = EFFECTS[effect];
+---
+<span class="badge" data-effect={effect}><span class="symbol" aria-hidden="true">{symbol}</span> {label}</span>

@@ -1,0 +1,45 @@
+---
+import { LABEL_LINE, type LaidOut } from '../lib/layout.ts';
+import type { Diagram, Mesh } from '../lib/model.ts';
+import { arrowHead, linePath } from '../lib/svg.ts';
+import { href } from '../lib/urls.ts';
+
+interface Props {
+  mesh: Mesh;
+  diagram: Diagram;
+  laid: LaidOut;
+  label: string;
+}
+const { mesh, diagram, laid, label } = Astro.props;
+---
+<div class="scroll" tabindex="0">
+  <svg class="diagram" viewBox={`0 0 ${laid.width} ${laid.height}`} width={laid.width} height={laid.height} style={`min-width:${Math.round(laid.width * 0.65)}px;max-width:${laid.width}px`} role="group" aria-label={label}>
+    {laid.edges.map((edge, index) => (
+      <g class:list={['flow', { dashed: diagram.edges[index]!.dashed }]}>
+        <path class="line" d={linePath(edge.points)} />
+        {!diagram.edges[index]!.headless && <path class="head" d={arrowHead(edge.points)} />}
+      </g>
+    ))}
+    {laid.edges.map((edge) => edge.label && (
+      <g class="label">
+        <rect x={edge.label.x} y={edge.label.y} width={edge.label.width} height={edge.label.height} rx="3" />
+        {edge.label.lines.map((line, index) => (
+          <text x={edge.label!.x + edge.label!.width / 2} y={edge.label!.y + (index + 0.75) * LABEL_LINE} text-anchor="middle">{line}</text>
+        ))}
+      </g>
+    ))}
+    {laid.nodes.map((box, index) => {
+      const source = diagram.nodes[index]!;
+      const page = mesh.nodes.find((node) => node.key === source.node)?.page;
+      const Tag = page ? 'a' : 'g';
+      return (
+        <Tag class:list={['node', { external: !source.node }]} href={page ? href(`databases/${page}`) : undefined} data-node={source.node} data-status={source.status}>
+          <rect x={box.x} y={box.y} width={box.width} height={box.height} rx="6" />
+          {box.lines.map((line, row) => (
+            <text x={box.x + box.width / 2} y={box.y + 24 + row * 18} text-anchor="middle">{line}</text>
+          ))}
+        </Tag>
+      );
+    })}
+  </svg>
+</div>

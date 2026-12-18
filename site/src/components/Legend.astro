@@ -1,0 +1,10 @@
+---
+import { EFFECTS } from '../lib/effects.ts';
+import type { Effect } from '../lib/model.ts';
+import EffectBadge from './EffectBadge.astro';
+
+const effects = Object.keys(EFFECTS).map((key) => (key === 'none' ? null : (key as Effect)));
+---
+<ul class="legend" aria-label="What the effects mean">
+  {effects.map((effect) => <li><EffectBadge effect={effect} /></li>)}
+</ul>
