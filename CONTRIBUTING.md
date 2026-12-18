@@ -3,7 +3,7 @@
 This is a documentation repository:
 Markdown files with Mermaid diagrams, rendered directly by GitHub.
 The Markdown is the only thing you edit.
-A [website](https://boschglobal.github.io/gvip-database-mesh/) is generated from it,
+A [website](https://gvip-project.github.io/database-mesh/) is generated from it,
 so there is no second data file to keep in step
 (see [How your change reaches the site](#how-your-change-reaches-the-site)).
 

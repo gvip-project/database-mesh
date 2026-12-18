@@ -4,7 +4,7 @@ Documentation of the public vulnerability databases,
 how they interact,
 and what happens to a vulnerability record as it travels between them.
 
-**[Explore the mesh as an interactive site](https://boschglobal.github.io/gvip-database-mesh/)**,
+**[Explore the mesh as an interactive site](https://gvip-project.github.io/database-mesh/)**,
 generated from the Markdown in this repository by the code in [`site/`](site/README.md).
 
 Public vulnerability data does not live in one place.

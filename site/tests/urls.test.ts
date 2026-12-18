@@ -30,6 +30,6 @@ describe('repository links', () => {
 
   it('edits on main of the default repository', () => {
     vi.stubEnv('GITHUB_REPOSITORY', '');
-    expect(editUrl('databases/nvd.md')).toBe('https://github.com/boschglobal/gvip-database-mesh/edit/main/databases/nvd.md');
+    expect(editUrl('databases/nvd.md')).toBe('https://github.com/gvip-project/database-mesh/edit/main/databases/nvd.md');
   });
 });

@@ -16,7 +16,7 @@ export function href(to: string): string {
   return `${base ? `/${base}` : ''}/${clean}${slash}${suffix}`;
 }
 
-const repository = () => `https://github.com/${process.env.GITHUB_REPOSITORY || 'boschglobal/gvip-database-mesh'}`;
+const repository = () => `https://github.com/${process.env.GITHUB_REPOSITORY || 'gvip-project/database-mesh'}`;
 
 let head: string | undefined;
 export function commit(): string {
